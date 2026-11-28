@@ -1,4 +1,3 @@
-#pragma once
 #include "CampusCompass.h"
 #include <regex>
 #include <iostream>

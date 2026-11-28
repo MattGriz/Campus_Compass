@@ -1,4 +1,3 @@
-#pragma once
 #include "Graph.h"
 #include <iostream>
 #include <queue>
@@ -21,7 +20,7 @@ void Graph::addEdge(int from, int to, int weight) {
 }
 
 void Graph::toggleEdge(int from, int to) {
-    for (int i = 0; i < adjList[from].size(); i++) {
+    for (size_t i = 0; i < adjList[from].size(); i++) {
         if (adjList[from][i].from == from && adjList[from][i].to == to) {
             if (adjList[from][i].isOpen == true) {
                 adjList[from][i].isOpen = false;
@@ -31,7 +30,7 @@ void Graph::toggleEdge(int from, int to) {
         }
     }
 
-    for (int i = 0; i < adjList[to].size(); i++) {
+    for (size_t i = 0; i < adjList[to].size(); i++) {
         if (adjList[to][i].from == to && adjList[to][i].to == from) {
             if (adjList[to][i].isOpen == true) {
                 adjList[to][i].isOpen = false;
@@ -51,7 +50,7 @@ void Graph::checkEdgeStatus(int from, int to) {
     }
 
     //check edge
-    for (int i = 0; i < adjList[from].size(); i++) {
+    for (size_t i = 0; i < adjList[from].size(); i++) {
         if (adjList[from][i].from == from && adjList[from][i].to == to) {
             if (adjList[from][i].isOpen == true) {
                 cout << "open" << endl;
@@ -81,7 +80,7 @@ bool Graph::isConnected(int from, int to) {
     q.push(from);
     s.insert(from);
     while(!q.empty()) {
-        for (int i = 0; i < adjList[q.front()].size(); i++) {
+        for (size_t i = 0; i < adjList[q.front()].size(); i++) {
             //check if it is desired edge
             if (adjList[q.front()][i].to == to && adjList[q.front()][i].isOpen == true) return true;
 
