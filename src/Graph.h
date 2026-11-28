@@ -23,4 +23,6 @@ class Graph {
         Graph() = default;
         void addEdge(int from, int to, int weight);
         bool isConnected(int from, int to);
+        void toggleEdge(int from, int to);
+        void checkEdgeStatus(int from, int to);
 };

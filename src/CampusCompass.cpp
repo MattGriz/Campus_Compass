@@ -1,3 +1,4 @@
+#pragma once
 #include "CampusCompass.h"
 #include <regex>
 #include <iostream>
@@ -230,9 +231,56 @@ bool CampusCompass::ParseCommand(const string &command) {
 
         return true;
 
-    } else if (commandType == "toggleEdgesClosure") { //===============================================================================//
-    } else if (commandType == "checkEdgeStatus") { //===============================================================================//
-    } else if (commandType == "isConnected") { //===============================================================================//
+    } else if (commandType == "toggleEdgesClosure") { 
+        string extra;
+        int num, from, to;
+        vector<pair<int,int>> nums;
+        if (!(ss >> num) || num < 0) return false;
+
+        //validate all nums first
+        for (int i = 0; i < num; i++) {
+            //validate courses
+            if(!(ss >> from >> to)) return false;
+            nums.push_back({from, to});
+        }
+
+        //check for extra arguments
+        if (ss >> extra) return false;
+
+        //now iterate through elements
+        for (auto x : nums) {
+            graph.toggleEdge(x.first, x.second);
+        }
+
+        return true;
+
+    } else if (commandType == "checkEdgeStatus") { 
+        int from, to;
+        string extra;
+        if(!(ss >> from >> to)) return false;
+
+        //check for extra arguments
+        if (ss >> extra) return false;
+
+        //check edgew status
+        graph.checkEdgeStatus(from, to);
+
+        return true;
+
+    } else if (commandType == "isConnected") {
+        int from, to;
+        string extra;
+        bool is_valid = true;
+        if(!(ss >> from >> to)) return false;
+
+        //check for extra arguments
+        if (ss >> extra) return false;
+
+        //check if edhe is connected
+        is_valid = graph.isConnected(from, to);
+
+        return is_valid;
+
     } else if (commandType == "printShortestEdges") { //===============================================================================//
     } else if (commandType == "printStudentZone") { //===============================================================================//
     } else if (commandType == "verifySchedule") { //===============================================================================//
