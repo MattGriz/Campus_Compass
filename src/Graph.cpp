@@ -96,3 +96,115 @@ bool Graph::isConnected(int from, int to) {
 
     return false;
 }
+
+unordered_map<int, int> Graph::dijkstraSearch(int start, unordered_map<int, int>& predecessors) {
+    unordered_map<int, int> distances;
+    predecessors.clear();
+
+    //check to see if start exists
+    if (adjList.find(start) == adjList.end()) return distances;
+
+    // initialize all known vertices to "infinity"
+    for (const auto& pair : adjList) {
+        distances[pair.first] = INT_MAX;
+    }
+
+    // min-heap: {distance, vertex}
+    priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> pq;
+
+    // distance to start is 0
+    distances[start] = 0;
+    pq.push({0, start});
+
+    while (!pq.empty()) {
+        int currentDist = pq.top().first;
+        int currentNode = pq.top().second;
+        pq.pop();
+
+        // skip outdated entries
+        if (currentDist > distances[currentNode]) {
+            continue;
+        }
+
+        // explore neighbors
+        for (size_t i = 0; i < adjList[currentNode].size(); i++) {
+            const Edge& edge = adjList[currentNode][i];
+
+            // only travel on open edges
+            if (!edge.isOpen) {
+                continue;
+            }
+
+            int neighbor = edge.to;
+            int newDist = currentDist + edge.weight;
+
+            // if better path update it
+            if (newDist < distances[neighbor]) {
+                distances[neighbor] = newDist;
+                predecessors[neighbor] = currentNode;
+                pq.push({newDist, neighbor});
+            }
+        }
+    }
+
+    return distances;
+}
+
+int Graph::studentZone(int start, const vector<int>& locations) {
+    unordered_map<int, int> predecessors;
+    unordered_map<int, int> distances;
+    unordered_set<int> zoneVertices;
+
+    //run dijkstras
+    distances = dijkstraSearch(start, predecessors);
+
+    //check if starting location exists
+    if (distances.empty()) return -1;
+
+    //add starting location
+    zoneVertices.insert(start);
+
+    //reconstruct shortest paths
+    for (int location : locations) {
+        //skip unreachable classes
+        if (distances.find(location) == distances.end() || distances[location] == INT_MAX) continue;
+
+        //work backwards through the predecessors
+        int current = location;
+        while (current != start) {
+            zoneVertices.insert(current);
+            current = predecessors.at(current);
+        }
+    }
+
+    //initialize Prim's algorithm
+    unordered_set<int> visited;
+    priority_queue<pair<int, int>, vector<pair<int, int>>,greater<pair<int, int>>> pq;
+
+    int totalCost = 0;
+    pq.push({0, start});
+
+    //find minimum spanning tree of subgraph
+    while (!pq.empty()) {
+        int weight = pq.top().first;
+        int current = pq.top().second;
+        pq.pop();
+
+        //skip visited vertices
+        if (visited.find(current) != visited.end()) continue;
+
+        //add vertex and edge weight to MST
+        visited.insert(current);
+        totalCost += weight;
+
+        //explore neighboring edges
+        for (const Edge& edge : adjList[current]) {
+            //only use open edges within the subgraph
+            if (edge.isOpen == true && zoneVertices.find(edge.to) != zoneVertices.end() && visited.find(edge.to) == visited.end()) {
+                pq.push({edge.weight, edge.to});
+            }
+        }
+    }
+
+    return totalCost;
+}

@@ -280,9 +280,68 @@ bool CampusCompass::ParseCommand(const string &command) {
 
         return is_valid;
 
-    } else if (commandType == "printShortestEdges") { //===============================================================================//
-    } else if (commandType == "printStudentZone") { //===============================================================================//
-    } else if (commandType == "verifySchedule") { //===============================================================================//
+    } else if (commandType == "printShortestEdges") { 
+        string ID, extra;
+        if(!(ss >> ID)) return false;
+
+        //check for extra arguments
+        if (ss >> extra) return false;
+
+        //get starting location for Dijkstras/ initialize results
+        int start = students[ID].residenceID;
+        unordered_map<int, int> results;
+        unordered_map<int, int> predecessors;
+
+        // run dijkstras
+        results = graph.dijkstraSearch(start, predecessors);
+
+        //print header
+        cout << "Time For Shortest Edges: " << students[ID].name << endl;
+
+        //iterate through student's classes
+        for (const auto& course : students[ID].classes) {
+            //get class location ID
+            int location = classLocations[course][0];
+
+            //print class names and values
+            if (results.find(location) != results.end() &&
+                results[location] != INT_MAX) {
+                cout << course << ": " << results[location] << endl;
+            } else {
+                cout << course << ": " << -1 << endl;
+            }
+        }
+
+        return true;
+
+    } else if (commandType == "printStudentZone") { 
+        string ID, extra;
+        if (!(ss >> ID)) return false;
+
+        //check for extra arguments
+        if (ss >> extra) return false;
+
+        //check if student exists
+        if (students.find(ID) == students.end()) return false;
+
+        //get starting location
+        int start = students[ID].residenceID;
+        vector<int> locations;
+
+        //get all class location IDs
+        for (const auto& course : students[ID].classes) {
+            locations.push_back(classLocations[course][0]);
+        }
+
+        //calculate student zone cost
+        int cost = graph.studentZone(start, locations);
+
+        //print result
+        cout << "Student Zone Cost For " << students[ID].name << ": " << cost << endl;
+
+        return true;
+        
+    } else if (commandType == "verifySchedule") { //=========================EXTRA CREDIT============================================//
     } else {
         return false;
     }

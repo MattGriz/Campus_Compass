@@ -25,4 +25,6 @@ class Graph {
         bool isConnected(int from, int to);
         void toggleEdge(int from, int to);
         void checkEdgeStatus(int from, int to);
+        unordered_map<int, int> dijkstraSearch(int start, unordered_map<int, int>& predecessors);
+        int studentZone(int start, const vector<int>& locations);
 };
