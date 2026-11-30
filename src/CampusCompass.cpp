@@ -340,8 +340,61 @@ bool CampusCompass::ParseCommand(const string &command) {
         cout << "Student Zone Cost For " << students[ID].name << ": " << cost << endl;
 
         return true;
-        
-    } else if (commandType == "verifySchedule") { //=========================EXTRA CREDIT============================================//
+
+    } else if (commandType == "verifySchedule") { 
+        string ID, extra;
+        if (!(ss >> ID)) return false;
+
+        //check for extra arguments
+        if (ss >> extra) return false;
+
+        //check if student exists
+        if (students.find(ID) == students.end()) return false;
+
+        //check if student has enough classes
+        if (students[ID].classes.size() < 2) return false;
+
+        //create vector of student's classes
+        vector<string> courses(students[ID].classes.begin(), students[ID].classes.end());
+
+        //sort classes by start time
+        sort(courses.begin(), courses.end(),[&](const string& a, const string& b) { return classLocations.at(a)[1] < classLocations.at(b)[1];});
+
+        //print header
+        cout << "Schedule Check for " << students[ID].name << ":" << endl;
+
+        //iterate through consecutive classes
+        for (size_t i = 0; i + 1 < courses.size(); i++) {
+            string course1 = courses[i];
+            string course2 = courses[i + 1];
+
+            //get class locations
+            int from = classLocations[course1][0];
+            int to = classLocations[course2][0];
+
+            //calculate time between classes
+            int timeGap = classLocations[course2][1] - classLocations[course1][2];
+
+            //run dijkstras
+            unordered_map<int, int> predecessors;
+            unordered_map<int, int> results;
+            results = graph.dijkstraSearch(from, predecessors);
+
+            //print results
+            cout << course1 << " - " << course2 << ": ";
+
+            //check if student can reach next class in time - I am so done with coding :(
+            if (results.find(to) != results.end() &&
+                results[to] != INT_MAX &&
+                results[to] <= timeGap) {
+                cout << "successful" << endl;
+            } else {
+                cout << "unsuccessful" << endl;
+            }
+        }
+
+        return true;
+
     } else {
         return false;
     }

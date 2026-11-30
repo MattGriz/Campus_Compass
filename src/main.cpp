@@ -1,5 +1,6 @@
 #include "CampusCompass.h"
 #include <iostream>
+#include <sstream>
 using namespace std;
 
 int main() {
@@ -13,12 +14,26 @@ int main() {
     int no_of_lines;
     string command;
     cin >> no_of_lines;
-    cin.ignore(); // ignore newline that first cin left over
+    cin.ignore();
+
     for (int i = 0; i < no_of_lines; i++) {
         getline(cin, command);
-        // parse your commands however you see fit
-        if (compass.ParseCommand(command)) { // add the cases where it doesnt print anything
-            cout << "successful" << endl;
+
+        //get command type
+        stringstream ss(command);
+        string commandType;
+        ss >> commandType;
+
+        //parse command and handle output
+        if (compass.ParseCommand(command)) {
+            if (commandType == "insert" ||
+                commandType == "remove" ||
+                commandType == "dropClass" ||
+                commandType == "replaceClass" ||
+                commandType == "toggleEdgesClosure" ||
+                commandType == "isConnected") {
+                cout << "successful" << endl;
+            }
         } else {
             cout << "unsuccessful" << endl;
         }
