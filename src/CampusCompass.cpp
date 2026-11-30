@@ -1,6 +1,8 @@
 #include "CampusCompass.h"
 #include <regex>
 #include <iostream>
+#include <climits>
+#include <algorithm>
 using namespace std;
 
 CampusCompass::CampusCompass() {} //constructor

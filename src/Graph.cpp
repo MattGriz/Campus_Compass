@@ -2,6 +2,8 @@
 #include <iostream>
 #include <queue>
 #include <unordered_set>
+#include <climits>
+#include <functional>
 
 void Graph::addEdge(int from, int to, int weight) {
     //create edge to add to list
@@ -63,7 +65,7 @@ void Graph::checkEdgeStatus(int from, int to) {
 
     cout << "DNE" << endl;
 }
-//yo im done with ts
+//yo im done with this
 
 bool Graph::isConnected(int from, int to) {
     queue<int> q;
