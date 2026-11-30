@@ -93,23 +93,28 @@ bool CampusCompass::ParseCommand(const string &command) {
         set<string> courses;
         
         //extract name and remaining arguments
+        ss >> ws;
+        if (ss.get() != '"') return false;
         if (!getline(ss, name, '"')) return false;
         if (!(ss >> UFID >> residenceID >> num)) return false;
 
         //validate name and UFID
         if (!regex_match(name, namePattern) || !regex_match(UFID, UFIDPattern)) return false;
+
         //check uniquesness name and UFID
         if (students.find(UFID) != students.end()) return false;
+
         //check number of classes
         if (stoi(num) < 1 || stoi(num) > 6) return false;
+
         //validate class codes
         for (int i = 0; i < stoi(num); i++) {
             if (!(ss >> course)) return false;
             if (!regex_match(course, classPattern)) return false;
 
             //check if class exists
-            if (classLocations.find(course) == classLocations.end()) 
-                return false;
+            if (classLocations.find(course) == classLocations.end()) return false;
+
             //check for duplicate classes
             if (courses.find(course) != courses.end()) return false;
 
